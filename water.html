@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ગુજરાતી હેલ્થ ક્વિઝ</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #007bff;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --background-color: #f0f2f5;
+            --text-color: #333;
+            --border-radius: 15px;
+        }
+
+        /* Add animation keyframes */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Basic setup for mobile-first full flex display */
+        html, body {
+            height: 100%;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans Gujarati', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align to top for better scroll view on small screens */
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 700px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .quiz-container:hover {
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15); /* Add hover effect */
+        }
+
+        .quiz-header {
+            background: linear-gradient(135deg, var(--primary-color), #0056b3); /* Add gradient */
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .quiz-header h1 {
+            margin: 0;
+            font-size: 1.5em; /* Adjusted for better fit */
+        }
+
+        #score-tracker {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            white-space: nowrap; /* Prevents line break */
+            transition: transform 0.3s ease; /* Add transition for pulse */
+        }
+
+        #score-tracker.pulse-animation {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        .quiz-body {
+            padding: 30px;
+            flex-grow: 1; /* Allows body to take available space */
+        }
+
+        #question-info {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        #question-text {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            min-height: 50px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background-color: var(--light-color);
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            width: 100%;
+            text-align: left;
+            font-family: 'Noto Sans Gujarati', sans-serif;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            position: relative;
+            box-sizing: border-box; /* Ensures padding doesn't break layout */
+            opacity: 0; /* Set initial opacity to 0 for animation */
+            animation: fadeInUp 0.5s ease-in-out forwards; /* Apply animation */
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background-color: #e9ecef;
+            border-color: #adb5bd;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        
+        .option-btn.correct, .option-btn.incorrect, .option-btn.selected {
+            color: white;
+            font-weight: bold;
+        }
+
+        .option-btn.correct {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--danger-color);
+            border-color: var(--danger-color);
+        }
+
+        /* Style for when user revisits a question */
+        .option-btn.selected {
+             background-color: #5a6268;
+             border-color: #5a6268;
+        }
+
+        .option-btn::after {
+            content: '';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-size: 16px;
+            background-position: center;
+            background-repeat: no-repeat;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .option-btn.correct::after {
+            content: '✔';
+        }
+
+        .option-btn.incorrect::after {
+             content: '✖';
+        }
+        
+        .option-btn.selected::after {
+             content: '•';
+             font-size: 1.5em;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+        
+        .nav-btn.hint-btn {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+        }
+
+        #explanation-container {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #e9f7fd; /* Explanation default */
+            border-left: 5px solid var(--primary-color);
+            border-radius: 5px;
+            font-size: 1.1em;
+            display: none;
+            animation: fadeInUp 0.5s ease; /* Add animation */
+        }
+
+        /* Style for Hint */
+        #explanation-container.hint-active {
+            background-color: #fffbeb;
+            border-left-color: var(--warning-color);
+            color: #664d03;
+        }
+
+
+        .navigation-btns {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 10px; /* Adds space between buttons */
+        }
+
+        .nav-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px; /* Slightly reduced padding for flex */
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease; /* Add transform transition */
+            flex-grow: 1; /* Allows buttons to share space */
+            flex-basis: 0; /* Ensures equal distribution */
+        }
+        
+        .nav-btn#submit-btn {
+             background-color: var(--success-color);
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            filter: brightness(1.1);
+            transform: scale(1.03); /* Add scale effect on hover */
+        }
+        
+        .nav-btn:disabled {
+            background-color: #a0a0a0;
+            cursor: not-allowed;
+        }
+
+        #results-container {
+            padding: 30px;
+            text-align: center;
+            display: none;
+            animation: fadeInUp 0.5s ease; /* Add animation */
+        }
+        
+        #results-container h2 {
+            font-size: 2em;
+            color: var(--primary-color);
+        }
+        
+        #results-container p {
+            font-size: 1.2em;
+            margin: 15px 0;
+        }
+
+        #score {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--success-color);
+            transition: transform 0.3s ease; /* Add transition for pulse */
+        }
+        
+        #score.pulse-animation {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        #restart-btn {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+            width: 100%; /* Make restart button full width */
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            .quiz-header {
+                padding: 15px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .quiz-header h1 {
+                font-size: 1.3em;
+            }
+            .quiz-body {
+                padding: 20px;
+            }
+            #question-text {
+                font-size: 1.15em;
+            }
+            .option-btn {
+                font-size: 1em;
+                padding: 12px;
+            }
+            .navigation-btns {
+                flex-wrap: wrap; /* Allow buttons to wrap */
+            }
+            .nav-btn {
+                padding: 12px 15px;
+                flex-basis: 45%; /* Two buttons per row approx */
+            }
+            .nav-btn#submit-btn {
+                flex-basis: 100%; /* Full width submit */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h1>હેલ્થ અને પોષણ ક્વિઝ</h1>
+             <div id="score-tracker">સ્કોર: <span id="current-score">0.00</span></div>
+        </div>
+        
+        <div class="quiz-body" id="quiz-body">
+            <div id="question-info"></div>
+            <p id="question-text"></p>
+            <div class="options-container" id="options-container"></div>
+            <div id="explanation-container"></div>
+            <div class="navigation-btns">
+                <button class="nav-btn" id="prev-btn" disabled>પાછળ</button>
+                <button class="nav-btn hint-btn" id="hint-btn">સંકેત</button>
+                <button class="nav-btn" id="next-btn">આગળ</button>
+                <button class="nav-btn" id="submit-btn" style="display:none;">સબમિટ કરો</button>
+            </div>
+        </div>
+
+        <div id="results-container">
+            <h2>ક્વિઝ પૂર્ણ થઈ!</h2>
+            <p>તમારો અંતિમ સ્કોર છે:</p>
+            <p id="score">0.00</p>
+            <p id="score-details"></p>
+            <button class="nav-btn" id="restart-btn">ફરીથી શરૂ કરો</button>
+        </div>
+    </div>
+
+    <script>
+        // --- ડેટાબેઝ (PDF માંથી) ---
+        const quizData = [
+            {
+                question: "જળ સંસ્થાનોના પ્રદૂષણને કેવી રીતે કંટ્રોલ (નિયંત્રિત) કરી શકાય?",
+                options: [
+                    "જળ સંગ્રહમાં ઔદ્યોગિક પ્રવાહ મુક્ત કરવું",
+                    "જળ સંગ્રહમાં કચરો નાંખીને",
+                    "જળ સંગ્રહમાં પ્લાસ્ટિક નાંખીને",
+                    "નિકાલ કરતા પહેલાં ગટરના કચરાની ટ્રીટમેન્ટ"
+                ],
+                answer: 3,
+                explanation: "ગટરના કચરાને ટ્રીટમેન્ટ આપવાથી તેમાં રહેલા હાનિકારક પ્રદૂષકો દૂર થાય છે, જે જળ સંસ્થાનોને પ્રદૂષિત થતા અટકાવે છે.",
+                hint: "પ્રદૂષણને રોકવા માટે 'સારવાર' (ટ્રીટમેન્ટ) એ એક મહત્વપૂર્ણ પગલું છે."
+            },
+            {
+                question: "પીવાના પાણીમાં મહત્તમ પરમશીબલ કુલ કેટલું ધન (Total Dissolved Solids) હોવું જોઈએ?",
+                options: ["200 mg/l", "500 mg/l", "600 mg/l", "1000 mg/l"],
+                answer: 1,
+                explanation: "બ્યુરો ઓફ ઇન્ડિયન સ્ટેન્ડર્ડ્સ (BIS) મુજબ, પીવાના પાણીમાં ટોટલ ડિઝોલ્વ્ડ સોલિડ્સ (TDS) ની મહત્તમ સ્વીકાર્ય મર્યાદા 500 mg/l છે.",
+                hint: "આ એક પ્રમાણભૂત મૂલ્ય છે. 500 આદર્શ મહત્તમ છે."
+            },
+            {
+                question: "નીચેનામાંથી કઈ ડિસ્ટ્રીબ્યુશન સિસ્ટમમાં શુદ્ધ પાણી સંપૂર્ણ ગુરૂત્વાકર્ષણ હેઠળ વહે છે?",
+                options: [
+                    "ગ્રેવિટી સિસ્ટમ (Gravity system)",
+                    "પ્રેસર સિસ્ટમ (Pressure system)",
+                    "સંયુક્ત ગ્રેવિટી અને પંપીગ સિસ્ટમ (Combined gravity and pumping system)",
+                    "પંપીગ સિસ્ટમ (Pumping system)"
+                ],
+                answer: 0,
+                explanation: "ગ્રેવિટી સિસ્ટમમાં, પાણીનો સ્ત્રોત વિતરણ વિસ્તાર કરતાં ઊંચાઈ પર હોય છે, જેનાથી પાણી ગુરુત્વાકર્ષણ બળને કારણે કુદરતી રીતે વહે છે.",
+                hint: "પ્રશ્નમાં જ 'ગુરૂત્વાકર્ષણ' શબ્દનો ઉલ્લેખ છે."
+            },
+            {
+                question: "પાણીનું વાયુ મિશ્રણ (એરેશન) શું દૂર કરવા માટે કરવામાં આવે છે?",
+                options: ["ગંધ (Odour)", "રંગ (Colour)", "બેક્ટેરિયા (Bacterias)", "ટર્બિડિટી (Turbidity)"],
+                answer: 0,
+                explanation: "એરેશન (વાયુ મિશ્રણ) પાણીને હવાના સંપર્કમાં લાવીને ઓગળેલા વાયુઓ (જેમ કે હાઇડ્રોજન સલ્ફાઇડ) અને અસ્થિર સંયોજનોને દૂર કરવામાં મદદ કરે છે, જેનાથી ગંધ દૂર થાય છે.",
+                hint: "આ પ્રક્રિયા પાણીમાં 'તાજગી' લાવવા માટે થાય છે."
+            },
+            {
+                question: "નદી ઉપર ડેમ બાંધીને બનાવેલા કૃત્રિમ તળાવ માટે કયો શબ્દ છે?",
+                options: ["તળાવ (Pond)", "રિઝર્વર (જળાશય) (Reservoir)", "સરોવર (Lake)", "સ્ટ્રીમ (પ્રવાહ) (Stream)"],
+                answer: 1,
+                explanation: "ડેમ બાંધીને પાણીનો સંગ્રહ કરવા માટે બનાવેલા કૃત્રિમ જળાશયને 'રિઝર્વર' કહેવામાં આવે છે.",
+                hint: "આ માનવસર્જિત 'સંગ્રહ' સ્થાન છે."
+            },
+            {
+                question: "મહત્તમ પાણીના પ્રદૂષણનું મુખ્ય કારણ શું છે?",
+                options: ["ડિટર્જન્ટ્સ (Detergents)", "પેસ્ટીસાઈડસ (Pesticides)", "ઔદ્યોગિક કચરો (Industrial wastes)", "એમોનિયા (Ammonia)"],
+                answer: 2,
+                explanation: "ઔદ્યોગિક કચરામાં ઘણીવાર ભારે ધાતુઓ, ઝેરી રસાયણો અને અન્ય હાનિકારક પદાર્થો હોય છે, જે પાણીના પ્રદૂષણનું મુખ્ય અને સૌથી ગંભીર કારણ બને છે.",
+                hint: "ફેક્ટરીઓમાંથી નીકળતો કચરો મોટો સ્ત્રોત છે."
+            },
+            {
+                question: "પીવાના પાણીમાં મહત્તમ પરમીશીબલ ક્લોરાઈડનું સ્તર શું છે?",
+                options: ["200 mg/l", "500 mg/l", "600 mg/l", "1000 mg/l"],
+                answer: 3,
+                explanation: "BIS ધોરણો મુજબ, ક્લોરાઇડ માટે સ્વીકાર્ય મર્યાદા 250 mg/l છે, પરંતુ વૈકલ્પિક સ્ત્રોતની ગેરહાજરીમાં, 1000 mg/l ની મહત્તમ પરવાનગી છે.",
+                hint: "આ સ્તર 'ખારાશ' (salty taste) સાથે સંબંધિત છે."
+            },
+            {
+                question: "પાણીની સેડિમેન્ટેશન ટાંકી, સામાન્ય સ્થિતિમાં, આશરે કેટલા ટકા સસ્પેન્ડેડ અશુદ્ધિઓ દૂર કરી શકે છે?",
+                options: ["25%", "53%", "70%", "90%"],
+                answer: 2,
+                explanation: "સાદી સેડિમેન્ટેશન (અવસાદન) ટાંકી ગુરુત્વાકર્ષણને કારણે ભારે કણોને નીચે બેસાડીને આશરે 60-70% સસ્પેન્ડેડ અશુદ્ધિઓને દૂર કરી શકે છે.",
+                hint: "આ પ્રક્રિયા અડધાથી વધુ પરંતુ સંપૂર્ણ નહીં, અશુદ્ધિઓ દૂર કરે છે."
+            },
+            {
+                question: "પીવાના પાણીમાં વધારે પડતા નાઈટ્રેટથી શું પરિણામ આવે છે?",
+                options: [
+                    "મેથેમોગ્લોબિનેમિયા (Methaemoglobinaemia)",
+                    "એન્કફ્લોમાલાસિયા (Enclphalomalacia)",
+                    "હાઈપોથાઈરોડિસ્મ (Hypothyroidism)",
+                    "નેફ્રોટોકિસસિટી (Nephrotoxicity)"
+                ],
+                answer: 0,
+                explanation: "વધારે નાઇટ્રેટવાળું પાણી પીવાથી, ખાસ કરીને શિશુઓમાં, મેથેમોગ્લોબિનેમિયા (અથવા 'બ્લુ બેબી સિન્ડ્રોમ') થઈ શકે છે, જેમાં લોહીની ઓક્સિજન વહન કરવાની ક્ષમતા ઘટી જાય છે.",
+                hint: "આ રોગ ખાસ કરીને 'બ્લુ બેબી સિન્ડ્રોમ' તરીકે ઓળખાય છે."
+            },
+            {
+                question: "કુવાને ડિસઈન્ફેકશન (જીવાણુનાશક) કરવાની સૌથી અસરકારક અને સસ્તી પધ્ધતિ કઈ છે?",
+                options: [
+                    "પોટેશિયમ પરમેંગેનેટ (Potassium permanganate)",
+                    "ઓઝોનેશન (Ozonation)",
+                    "અલ્ટ્રાવાયોલેટ રેડિએશન (Ultraviolet radiation)",
+                    "બ્લીચિંગ પાવડર (Bleaching powder)"
+                ],
+                answer: 3,
+                explanation: "બ્લીચિંગ પાવડર (ક્લોરિનનો સ્ત્રોત) કુવાઓને જીવાણુનાશક કરવા માટે વ્યાપકપણે ઉપયોગમાં લેવાતી, સસ્તી અને અસરકારક પદ્ધતિ છે.",
+                hint: "આ પદાર્થનો ઉપયોગ સામાન્ય રીતે પાણીને 'ક્લોરિનેટ' કરવા માટે થાય છે."
+            },
+            // --- 35 નવા પ્રશ્નો અહીં ઉમેર્યા ---
+            {
+                question: "નકામા પાણીના નિકાલ માટે ઓછામાં ઓછા કેટલા ડાયામીટરની પાઈપ વપરાય છે ?",
+                options: ["50 mm", "75 mm", "100 mm", "125 mm"],
+                answer: 1,
+                explanation: "વેસ્ટ વોટર ડ્રેનેજ માટે, પાણીના યોગ્ય પ્રવાહને સુનિશ્ચિત કરવા અને બ્લોકેજ અટકાવવા માટે 75mm એ ન્યૂનતમ સ્ટાન્ડર્ડ વ્યાસ છે.",
+                hint: "તે 50mm (જે ખૂબ નાનું છે) કરતાં મોટું છે પરંતુ 100mm (જે મુખ્ય લાઇન માટે વધુ સામાન્ય છે) કરતાં નાનું છે."
+            },
+            {
+                question: "પાણી અને એર લાઈનનું વહન કરી શકે તેવી પાઈપ માટે કયું મટીરીયલ વપરાય છે?",
+                options: ["સ્ટેઈનલેસ સ્ટીલ (Stainless steel)", "કોપર (Copper)", "સિરામીક (Ceramic)", "પ્લાસ્ટિક (Plastic)"],
+                answer: 3,
+                explanation: "પ્લાસ્ટિક પાઈપો (જેમ કે PVC, CPVC) હલકી, કાટ-પ્રતિરોધક અને ઇન્સ્ટોલ કરવા માટે સરળ હોય છે, જે તેમને પાણી અને એર લાઇન બંને માટે લોકપ્રિય પસંદગી બનાવે છે.",
+                hint: "આ એક આધુનિક, હલકું અને કાટ-પ્રતિરોધક મટીરિયલ છે."
+            },
+            {
+                question: "બંને મુક્ત અને સંયુક્ત ક્લોરિન પાણીમાં ગતિ અને ચોકસાઈ સાથે નક્કી કરવાની પ્રક્રિયાને શું કહે છે?",
+                options: ["અલ્ટ્રાવાયોલેટ રેડીએશન (Ultraviolet radiation)", "વાઈડલ ટેસ્ટ (Widal test)", "ઓર્થોટોલિડાઈન ટેસ્ટ (Orthotolidine test )", "ઓર્થોટોલિડાઈન આર્સેન્ટાઈટ ટેસ્ટ (Orthotolidine arsenite test)"],
+                answer: 2,
+                explanation: "ઓર્થોટોલિડાઈન (OT) ટેસ્ટ એ ક્લોરિનના અવશેષો માપવા માટે વપરાતી પરંપરાગત કલરમેટ્રિક પદ્ધતિ છે. તે મુક્ત અને સંયુક્ત ક્લોરિન બંને સાથે પ્રતિક્રિયા આપે છે.",
+                hint: "આ એક 'O' થી શરૂ થતો કેમિકલ ટેસ્ટ છે."
+            },
+            {
+                question: "પાણીની ક્લોરિનની ડીમાન્ડના અંદાજ માટે નીચેનામાંથી કઈ મેથડ વપરાય?",
+                options: ["હોરોકનું ઉપકરણ (Horrock's apparatus)", "ડબલ પોટ મેથડ (Double pot method)", "ક્લોરોમીટર (Chlorometer)", "બર્કફેલ્ડ ફિલ્ટર (Berkefeld filter)"],
+                answer: 0,
+                explanation: "હોરોકનું ઉપકરણ (Horrock's Apparatus) એ ફિલ્ડ પર પાણીના નમૂનાની ક્લોરિનની જરૂરિયાત (demand) માપવા માટે વપરાતું એક સરળ સાધન છે.",
+                hint: "આ એક 'H' થી શરૂ થતું વિશિષ્ટ ઉપકરણ છે."
+            },
+            {
+                question: "હોરોકના ઉપકરણમાં પાણીમાં નમૂનાની ક્લોરિનની જરૂરિયાત ચકાસણી માટે કયો કલર ઉત્પન્ન થાય છે?",
+                options: ["વાદળી (Blue)", "લાલ (Red)", "ગુલાબી (Pink)", "પીળો (Yellow)"],
+                answer: 0,
+                explanation: "હોરોકના ઉપકરણમાં સ્ટાર્ચ-આયોડાઇડ સૂચકનો ઉપયોગ થાય છે. જ્યારે મુક્ત ક્લોરિન હાજર હોય છે, ત્યારે તે આયોડાઇડને આયોડિનમાં ઓક્સિડાઇઝ કરે છે, જે સ્ટાર્ચ સાથે મળીને વાદળી રંગ આપે છે.",
+                hint: "આ રંગ સ્ટાર્ચ-આયોડિન પ્રતિક્રિયા સાથે સંકળાયેલ છે."
+            },
+            {
+                question: "પાણીની રેડિમેન્ટેશન ટાંકી માટે ડેટેન્શન સમય કેટલો હોય છે?",
+                options: ["1-2 કલાક", "2-4 કલાક", "4-8 કલાક", "16-24 કલાક"],
+                answer: 2,
+                explanation: "સેડિમેન્ટેશન ટાંકીમાં ડિટોન્શન સમય (પાણી ટાંકીમાં રહેવાનો સમય) સામાન્ય રીતે 4 થી 8 કલાકનો હોય છે, જેથી કણોને ગુરુત્વાકર્ષણ દ્વારા નીચે બેસવા માટે પૂરતો સમય મળી રહે.",
+                hint: "તે અડધા કામકાજના દિવસ જેટલો સમય છે."
+            },
+            {
+                question: "નીચેનામાંથી કઈ પાણીના પ્રદૂષણની અસર છે?",
+                options: ["ફુડ ચેઈનમાં વિક્ષેપ (Disruption of food chain)", "ઈકો સિસ્ટમનો વિનાશ (Destruction of ecosystem)", "પાણીના ફ્લોમાં ઘટાડો (Decrease in flow of water)", "ફુડ ચેઈનમાં વિક્ષેપ અને ઈકો સિસ્ટમનો વિનાશ"],
+                answer: 3,
+                explanation: "પાણીનું પ્રદૂષણ જળચર જીવોને નુકસાન પહોંચાડીને ફૂડ ચેઇનને ખોરવે છે અને સમગ્ર ઇકોસિસ્ટમનો નાશ કરી શકે છે. તેથી, બંને અસરો સાચી છે.",
+                hint: "આ પ્રદૂષણની વ્યાપક અસર છે, જે એક કરતાં વધુ બાબતોને નુકસાન પહોંચાડે છે."
+            },
+            {
+                question: "150-300 mg/lit ની કઠિનતાવાળા પાણી માટે કયો શબ્દ છે?",
+                options: ["નરમ (સોફ્ટ) (Soft)", "મોડરેટલી હાર્ડ (સાધારણ સખત) (Moderately hard)", "હાર્ડ (સખત) (Hard)", "ખૂબ જ હાર્ડ (Very hard)"],
+                answer: 2,
+                explanation: "પાણીની કઠિનતાના વર્ગીકરણ મુજબ, 150-300 mg/l કેલ્શિયમ કાર્બોનેટની સમકક્ષ કઠિનતા ધરાવતા પાણીને 'હાર્ડ' (સખત) ગણવામાં આવે છે.",
+                hint: "આ 'મોડરેટ' (સાધારણ) કરતાં વધુ છે."
+            },
+            {
+                question: "નીચેનામાંથી કયો ભૂગર્ભ જળ દૂષિત થવા માટેનો સ્ત્રોત નથી?",
+                options: ["એગ્રીકલ્ચરલ પ્રોડક્ટ્સ (Agricultural products)", "લેન્ડ ફિલ્સ (Land fills)", "અન્ડરગ્રાઉન્ડ વોટર ટેન્ક (Underground water storage)", "ઈન્ડસ્ટ્રીયલ લિક્વીડ વેસ્ટ પ્રોડક્શન (Industrial liquid waste production)"],
+                answer: 2,
+                explanation: "અન્ડરગ્રાઉન્ડ વોટર ટેન્ક ભૂગર્ભ જળને *સંગ્રહ* કરવા માટે વપરાય છે, તેને દૂષિત કરવા માટે નહીં. અન્ય વિકલ્પો પ્રદૂષણના સીધા સ્ત્રોત છે.",
+                hint: "એક વિકલ્પ પાણીનો 'સંગ્રહ' કરવા માટે છે, 'દૂષિત' કરવા માટે નહીં."
+            },
+            {
+                question: "નીચેનામાંથી કૂવાના ક્લોરીનેશન દરમ્યાન શું કરવામાં આવતું નથી?",
+                options: ["કૂવામાં ડાયરેક્ટ બ્લીચીંગ પાવડર નાંખીને", "એક કલાકનો કોન્ટેક સમયગાળો", "ક્લોરિનની ડિમાન્ડનો અંદાજ", "પાણીના વોલ્યુમ (જથ્થા)નો અંદાજ"],
+                answer: 0,
+                explanation: "બ્લીચિંગ પાવડરને સીધો કૂવામાં નાખવાને બદલે, તેને પહેલા પાણીમાં ઓગાળીને (પેસ્ટ બનાવીને) પછી કૂવામાં ઉમેરવામાં આવે છે જેથી તે યોગ્ય રીતે ભળી શકે.",
+                hint: "સાચી પદ્ધતિમાં પાવડરને સીધો ફેંકવાને બદલે તેને 'મિક્સ' કરવાનો સમાવેશ થાય છે."
+            },
+            {
+                question: "પાણીમાં નાઈટ્રાઈટનું સ્તર કેટલાથી વધારે ના હોવું જોઈએ?",
+                options: ["50 mg/l", "25 mg/l", "3 mg/l", "0.3 mg/l"],
+                answer: 2,
+                explanation: "નાઈટ્રાઈટ (Nitrite) એ નાઈટ્રેટ (Nitrate) કરતાં વધુ ઝેરી છે. પીવાના પાણીમાં તેની મહત્તમ મર્યાદા 3 mg/l છે.",
+                hint: "આ નાઈટ્રેટ (જેની મર્યાદા ~50 છે) કરતાં ઘણું ઓછું છે."
+            },
+            {
+                question: "નુકશાનકારક ઘટકોને અલગ કર્યા સિવાય જળ સંગ્રહમાં શું ડિસ્ચાર્જ કરવાથી પાણીનું પ્રદૂષણ થાય છે?",
+                options: ["સ્રોત (Sources)", "વરસાદનું પાણી (Rain water)", "ખોરાકની સામગ્રી (Food items)", "પ્રદૂષકો (Pollutants)"],
+                answer: 3,
+                explanation: "પ્રદૂષકો (Pollutants) એવા પદાર્થો છે જે પર્યાવરણમાં, જેમ કે પાણીમાં, છોડવામાં આવે ત્યારે નુકસાનકારક અસરો પેદા કરે છે.",
+                hint: "પ્રશ્ન 'પ્રદૂષણ' વિશે છે, જે 'પ્રદૂષકો' દ્વારા થાય છે."
+            },
+            {
+                question: "પાણી (પ્રદૂષણ નિવારણ અને નિયંત્રણ) એક્ટ કયા વર્ષમાં પસાર થયો?",
+                options: ["1956", "1958", "1974", "1985"],
+                answer: 2,
+                explanation: "ભારતમાં પાણીના પ્રદૂષણને રોકવા અને નિયંત્રિત કરવા માટે The Water (Prevention and Control of Pollution) Act, 1974 માં ઘડવામાં આવ્યો હતો.",
+                hint: "આ કાયદો 1970 ના દાયકાના મધ્યમાં આવ્યો હતો."
+            },
+            {
+                question: "જળ પ્રદુષણનું સૌથી સામાન્ય કારણ શું છે?",
+                options: ["ઔદ્યોગિક અને વેપારનો કચરો (Industrial and trade waste)", "એગ્રીકલ્ચરલ પ્રદુષકો (Agricultural pollutants)", "રેડિયોએક્ટિવ સબસ્ટન્સ (પદાર્થો) (Radioactive substances)", "ઘરેલું કચરો (Domestic waste)"],
+                answer: 0,
+                explanation: "ઔદ્યોગિક કચરો (Industrial waste) ઘણીવાર સૌથી વધુ ઝેરી અને નુકસાનકારક પ્રદૂષકો ધરાવે છે, જે તેને પ્રદૂષણનું મુખ્ય કારણ બનાવે છે.",
+                hint: "ફેક્ટરીઓ અને વેપારમાંથી આવતો કચરો."
+            },
+            {
+                question: "કોલેરાના રોગચાળા દરમ્યાન, આદર્શ રીતે ડિસઈન્ફેક્શન (જીવાણુનાશક પ્રક્રિયા) ક્યારે થવી જોઈએ?",
+                options: ["દરરોજ (Every day)", "બે દિવસે (2 day)", "ત્રણ દિવસે (3 day)", "એક અઠવાડિયે (1 week)"],
+                answer: 0,
+                explanation: "કોલેરા જેવા પાણીજન્ય રોગના રોગચાળા દરમિયાન, ચેપના ફેલાવાને તાત્કાલિક રોકવા માટે પાણીના સ્ત્રોતો (જેમ કે કુવાઓ) ને દરરોજ જીવાણુનાશક કરવા જરૂરી છે.",
+                hint: "રોગચાળા જેવી કટોકટીમાં, તમારે ખૂબ જ વારંવાર પગલાં લેવા પડે છે."
+            },
+            {
+                question: "બ્લીચિંગ પાવડરમાં રહેલ ક્લોરીનની ટકાવારી કેટલી હોય છે?",
+                options: ["10", "30", "20", "50"],
+                answer: 1,
+                explanation: "સારા, તાજા બ્લીચિંગ પાવડરમાં સામાન્ય રીતે આશરે 30-33% 'ઉપલબ્ધ ક્લોરિન' (available chlorine) હોય છે, જેનો ઉપયોગ જીવાણુનાશક તરીકે થાય છે.",
+                hint: "તે આશરે એક તૃતીયાંશ (1/3) છે."
+            },
+            {
+                question: "ડબલ પોટ પધ્ધતિ શેના માટે છે?",
+                options: ["ટ્યુબવેલનું ક્લોરીનેશન (Chlorination of tubewell)", "હાર્ડનેસ દૂર કરવા (Removal of hardness)", "ગટરના કચરાનો નિકાલ (Sewage disposal)", "કુવાનું ક્લોરીનેશન (Chlorination of well)"],
+                answer: 3,
+                explanation: "ડબલ પોટ પદ્ધતિ એ કુવાના પાણીને ધીમે ધીમે અને સતત ક્લોરિનેટ કરવા માટેની એક ગ્રામીણ તકનીક છે, જેમાં બે માટલાનો ઉપયોગ થાય છે.",
+                hint: "આ પદ્ધતિ 'કુવા' માટે વપરાતી એક પરંપરાગત ક્લોરીનેશન તકનીક છે."
+            },
+            {
+                question: "0 – 1000 ppm ના ગાળાની ટર્બિલિટી (અસ્થિરતા) ને શોધવા માટે કયું ઈન્સ્ટ્રુમેન્ટ વપરાય છે?",
+                options: ["ટર્બિડીમીટર (Turbidimeter)", "જેક્સન ટર્બિડીમીટર (Jackson turbidimeter)", "બાયલિસ ટર્બિડીમીટર (Baylis turbidimeter)", "હેલિજ ટર્બિડીમીટર (Hallige turbidimeter)"],
+                answer: 2,
+                explanation: "બાયલિસ ટર્બિડીમીટર (Baylis Turbidimeter) એ ઓછી ટર્બિડિટી માપવા માટે વપરાતું એક ચોક્કસ સાધન છે. PDF મુજબ તે 0-1000 ppm ની રેન્જ માટે વપરાય છે.",
+                hint: "આ 'B' થી શરૂ થતું એક ચોક્કસ પ્રકારનું ટર્બિડીમીટર છે."
+            },
+            {
+                question: "સ્ટ્રેનર ટાઈપ ટ્યુબવેલ શાના માટે અયોગ્ય છે?",
+                options: ["કોર્સ ગ્રવેલ (Coarse gravell)", "સરસ રેતાળ સ્તર (Fine sandy layer)", "ક્લીન ગ્રવેલ (Clean gravels)", "કોર્સ સેન્ડી (Coarse sandy)"],
+                answer: 1,
+                explanation: "સ્ટ્રેનર ટાઈપ ટ્યુબવેલ બરછટ રેતી અથવા કાંકરી (coarse gravel) વાળા જળચરો માટે યોગ્ય છે. તે ઝીણા રેતાળ સ્તરો (fine sandy layer) માટે અયોગ્ય છે કારણ કે ઝીણી રેતી સ્ટ્રેનરને બ્લોક કરી શકે છે.",
+                hint: "ખૂબ 'ઝીણી' (fine) રેતી ફિલ્ટરમાં ભરાઈ જશે."
+            },
+            {
+                question: "ક્યાં દિવસ દીઠ તેમજ વ્યક્તિ દીઠ 45 - 90 લિટર પાણી આપવામાં આવે છે?",
+                options: ["કાર્યાલય (Office)", "હોસ્ટેલ બિલ્ડીંગ (Hostel building)", "હોટેલ (Hotels)", "નર્સ હોમ્સ (Nurse homes)"],
+                answer: 0,
+                explanation: "ઓફિસોમાં પાણીનો વપરાશ મુખ્યત્વે પીવા અને સેનિટરી હેતુઓ માટે હોય છે (નહાવા માટે નહીં), તેથી માથાદીઠ જરૂરિયાત હોસ્ટેલ અથવા હોટલ કરતાં ઓછી, 45-90 લિટર પ્રતિ વ્યક્તિ પ્રતિ દિવસ હોય છે.",
+                hint: "આ એવી જગ્યા છે જ્યાં લોકો 'રહેતા' નથી, માત્ર 'કામ' કરે છે."
+            },
+            {
+                question: "નીચેનામાંથી કયું સ્વચ્છ લિક્વીડ ડાયટ છે?",
+                options: ["કોમળ નાળિયેર પાણી (Tender coconut water)", "થીક વેજીટેબલ સૂપ (Thick vegetable soup)", "લસ્સી (lassi)", "દૂધ (Milk)"],
+                answer: 0,
+                explanation: "સ્વચ્છ લિક્વિડ ડાયટ (Clear Liquid Diet) માં એવા પ્રવાહીનો સમાવેશ થાય છે જે ઓરડાના તાપમાને સ્પષ્ટ હોય અને તેમાં કોઈ ઘન કણો ન હોય. નાળિયેર પાણી આ શ્રેણીમાં આવે છે.",
+                hint: "આ પ્રવાહી 'પારદર્શક' (clear) હોવું જોઈએ."
+            },
+            {
+                question: "નીચેનામાંથી કયો ભૂગર્ભ દ્વારા મળતો પાણીનો સ્ત્રોત છે?",
+                options: ["જળાશય (Reservoir)", "એક્વિફેર (Aquifer)", "તળાવ (Lake)", "રેઈનફોલ (વરસાદ) (Rainfall)"],
+                answer: 1,
+                explanation: "એક્વિફેર (Aquifer) એ ભૂગર્ભમાં રહેલો ખડકો અથવા કાંપનો સ્તર છે જે પાણીને સંગ્રહિત કરે છે. તે ભૂગર્ભ જળનો મુખ્ય સ્ત્રોત છે.",
+                hint: "આ ભૂગર્ભ જળ 'સંગ્રહ' માટેનો તકનીકી શબ્દ છે."
+            },
+            {
+                question: "MPN ટેસ્ટનો મુખ્ય હેતુ શું છે?",
+                options: ["પાણીના નમૂનામાં કોલિફોર્મ ઓર્ગનીસમની શોધ", "દૂધ માટે પેસ્ટયુરાઈઝેશનની પર્યાપ્તતા ચેક કરવા", "બેક્ટેરિયાના વસાહતની ગણતરી કરવા", "ભોજનમાં ભેળસેળ કરનારાને ચેક કરે"],
+                answer: 0,
+                explanation: "MPN (Most Probable Number) ટેસ્ટ એ પાણીમાં કોલિફોર્મ બેક્ટેરિયા (જે મળ પ્રદૂષણ સૂચવે છે) ની હાજરી અને અંદાજિત સંખ્યા શોધવા માટે વપરાતી એક પદ્ધતિ છે.",
+                hint: "આ ટેસ્ટ પાણીની 'સલામતી' અને મળ પ્રદૂષણ ચકાસવા માટે થાય છે."
+            },
+            {
+                question: "ટર્બિડિટીના ટેસ્ટ માટે પાણીની કઈ લાક્ષણિકતાઓનું વર્ણન કરવામાં આવે છે?",
+                options: ["ગંધ (Odour)", "પાણીમાં ખનીજની સાંદ્રતા (Mineral concentration)", "પાણીમાં શંકાસ્પદ મટીરિયલ (Suspended material)", "પાણીમાં મેટલની સાંદ્રતા (Metal concentration)"],
+                answer: 2,
+                explanation: "ટર્બિડિટી એ પાણીની 'ડહોળાઈ' (cloudiness) નું માપ છે, જે પાણીમાં રહેલા સસ્પેન્ડેડ મટીરિયલ (જેમ કે માટી, કાંપ) દ્વારા થાય છે.",
+                hint: "આ પાણીના 'ડહોળાપણા' (cloudiness) સાથે સંબંધિત છે."
+            },
+            {
+                question: "શહેરી વિસ્તારમાં નીચેનામાંથી કેટલા પાણીનો પૂરવઠો / માથાદીઠ / દિવસ દીઠ પૂરતા પ્રમાણમાં માનવામાં આવે છે?",
+                options: ["100 - 150 લિટર", "200 - 250 લિટર", "150 - 200 લિટર", "50 - 100 લિટર"],
+                answer: 2,
+                explanation: "શહેરી વિસ્તારોમાં જ્યાં સંપૂર્ણ ફ્લશિંગ સિસ્ટમ અને અન્ય સુવિધાઓ હોય છે, ત્યાં માથાદીઠ દૈનિક પાણી પુરવઠો 150 થી 200 લિટરની વચ્ચે પૂરતો ગણવામાં આવે છે.",
+                hint: "શહેરોમાં ગ્રામીણ વિસ્તારો કરતાં વધુ પાણીની જરૂર પડે છે."
+            },
+            {
+                question: "ભારતમાં ઉપલબ્ધ મુખ્ય ફ્રેશ (તાજા) પાણીનો સ્ત્રોત નીચેનામાંથી કયો છે?",
+                options: ["ભૂગર્ભ જળ (Ground water)", "દરિયાનું પાણી (Ocean water)", "નદીનું પાણી (River water)", "તળાવનું પાણી (Pond water)"],
+                answer: 0,
+                explanation: "જ્યારે નદીઓ અને તળાવો સપાટી પરના સ્ત્રોત છે, ત્યારે ભારતમાં પીવા અને સિંચાઈ માટે તાજા પાણીનો મોટો હિસ્સો ભૂગર્ભ જળ (Ground water) માંથી મેળવવામાં આવે છે.",
+                hint: "આ પાણી જમીનની 'નીચે' થી મેળવવામાં આવે છે."
+            },
+            {
+                question: "ભૂગર્ભ જળ શેના દ્વારા મેળવવામાં આવે છે?",
+                options: ["ડ્રીપ ઇરીગેશન (Drip irrigation)", "ચેક ડેમ (Check dams)", "પાણીના કૂવા (Drinking wells)", "કેનાલ બનાવીને (Constructing canals)"],
+                answer: 2,
+                explanation: "ભૂગર્ભ જળ (જે એક્વિફેરમાં સંગ્રહાયેલું હોય છે) ને પાણીના કૂવા (Drinking wells) અથવા બોરવેલ ખોદીને સપાટી પર લાવી શકાય છે.",
+                hint: "આ જમીનમાં 'ખોદકામ' કરીને પાણી કાઢવાની પદ્ધતિ છે."
+            },
+            {
+                question: "પાલર પાણી એટલે શું?",
+                options: ["વરસાદનું પાણી (Rain water)", "નદીનું પાણી (River water)", "ઝરણું (Spring)", "દૂધ (Milk)"],
+                answer: 0,
+                explanation: "'પાલર પાણી' એ રાજસ્થાનના રણ વિસ્તારોમાં વપરાતો એક પારંપરિક શબ્દ છે, જેનો અર્થ 'વરસાદનું પાણી' થાય છે, જેને ટાંકાઓમાં સંગ્રહિત કરવામાં આવે છે.",
+                hint: "આ પાણી 'આકાશ' માંથી આવે છે અને તેનો સંગ્રહ કરવામાં આવે છે."
+            },
+            {
+                question: "નીચેનામાંથી કયો પાણીજન્ય રોગ છે?",
+                options: ["ટાઈફોઈડ (Typhoid)", "ક્ષય રોગ (tuberculosis)", "સ્કર્વી (Scurvy)", "હિપેટાઇટિસ-B (Hepatitis-B)"],
+                answer: 0,
+                explanation: "ટાઇફોઇડ તાવ એ સાલ્મોનેલા ટાઇફી નામના બેક્ટેરિયાથી થતો રોગ છે, જે દૂષિત પાણી અથવા ખોરાક દ્વારા ફેલાય છે.",
+                hint: "આ દૂષિત પાણી પીવાથી થતો 'તાવ' છે."
+            },
+            {
+                question: "નીચેનામાંથી કયો પાણીજન્ય રોગ નથી?",
+                options: ["ગિઆર્ડિઆસિસ (Gairdiasis)", "કાલા એઝોર (Kala azor)", "પોલિઓમાયેલીટીસ (Poliomyelitis)", "વેઈલ્સ ડિસીસ (Weils disease)"],
+                answer: 1,
+                explanation: "કાલા અઝર (Kala-azar) એ રેતીની માખી (Sandfly) ના કરડવાથી ફેલાતો રોગ છે. અન્ય રોગો દૂષિત પાણી સાથે સંકળાયેલા છે.",
+                hint: "આ રોગ 'માખી' ના કરડવાથી ફેલાય છે, પાણીથી નહીં."
+            },
+            {
+                question: "કેટલા પ્રકારના પંપ હોય છે?",
+                options: ["1", "2", "3", "4"],
+                answer: 1,
+                explanation: "પંપના મુખ્યત્વે બે પ્રકાર હોય છે: સેન્ટ્રીફ્યુગલ (Centrifugal) પંપ અને પોઝિટિવ ડિસ્પ્લેસમેન્ટ (Positive Displacement) પંપ (જેમાં રેસીપ્રોકેટીંગ પંપનો સમાવેશ થાય છે).",
+                hint: "મુખ્ય વર્ગીકરણ બે પ્રકારોમાં છે."
+            },
+            {
+                question: "કેટલા પ્રકારની ડોમેસ્ટીક (ઘરેલું) ઓવરહેડ સ્ટોરેજ ટેન્કનો ઉપયોગ થાય છે?",
+                options: ["1", "2", "3", "4"],
+                answer: 2,
+                explanation: "PDF મુજબ, 3 પ્રકારનો ઉલ્લેખ છે. સામાન્ય રીતે, તે મટીરિયલ પર આધારિત હોય છે: પ્લાસ્ટિક (PVC/HDPE), કોંક્રિટ (RCC), અને મેટલ (જેમ કે સ્ટેઈનલેસ સ્ટીલ).",
+                hint: "મટીરિયલના આધારે વિચારો: પ્લાસ્ટિક, કોંક્રિટ,..."
+            },
+            {
+                question: "પીવાના પાણીમાં મહત્તમ પરમીશીબલ સેલેનિયમ કેટલું છે?",
+                options: ["0.01 mg/l", "0.05 mg/l", "0.10 mg/l", "1.00 mg/l"],
+                answer: 0,
+                explanation: "BIS ધોરણો મુજબ, પીવાના પાણીમાં સેલેનિયમની મહત્તમ સ્વીકાર્ય મર્યાદા 0.01 mg/l છે.",
+                hint: "આ એક ખૂબ જ નાની માત્રા છે, સૌથી નાનો વિકલ્પ."
+            },
+            {
+                question: "સ્લો સેન્ડ ફિલ્ટરમાં ફિલ્ટરેશનનો રેટ શું છે?",
+                options: ["0.1 થી 0.4 m³/hr/m²", "0.5 થી 0.8 m³/hr/m²", "1 થી 4 m³/hr/m²", "5 થી 115 m³/hr/m²"],
+                answer: 0,
+                explanation: "સ્લો સેન્ડ ફિલ્ટર (Slow Sand Filter) ધીમા દરે પાણીને શુદ્ધ કરે છે. તેમનો ફિલ્ટરેશન રેટ 0.1 થી 0.4 ઘન મીટર પ્રતિ કલાક પ્રતિ ચોરસ મીટર હોય છે.",
+                hint: "આ ફિલ્ટરનું નામ 'સ્લો' (ધીમું) છે, તેથી રેટ સૌથી ઓછો હશે."
+            },
+            {
+                question: "ડેરી ઈન્ડસ્ટ્રીમાં પાઈપ સિસ્ટમનો હેતુ શું છે?",
+                options: ["પ્રોડક્ટ ફ્લોની સુવિધા (Facilitate product flow)", "ફાઉલિંગ (Fouling)", "સ્ટોરેજ (સંગ્રહ) (Storage)", "પાશ્વરાઈઝેશન (Pasteurization)"],
+                answer: 0,
+                explanation: "ડેરીમાં પાઇપ સિસ્ટમનો મુખ્ય હેતુ દૂધ અને અન્ય ડેરી ઉત્પાદનોને એક પ્રક્રિયામાંથી બીજી પ્રક્રિયામાં (જેમ કે સ્ટોરેજ ટેન્કથી પાશ્ચરાઇઝર સુધી) સરળતાથી અને સ્વચ્છ રીતે વહન કરવાનો છે.",
+                hint: "પાઈપોનો ઉપયોગ પ્રવાહીને એક જગ્યાએથી બીજી જગ્યાએ 'વહન' કરવા માટે થાય છે."
+            }
+        ];
+
+
+        // --- DOM તત્વો ---
+        const quizBody = document.getElementById('quiz-body');
+        const resultsContainer = document.getElementById('results-container');
+        
+        const questionInfoEl = document.getElementById('question-info');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const explanationContainerEl = document.getElementById('explanation-container');
+        
+        const currentScoreEl = document.getElementById('current-score');
+        const finalScoreEl = document.getElementById('score');
+        const scoreDetailsEl = document.getElementById('score-details');
+
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // --- ક્વિઝ વેરિયેબલ્સ ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        // દરેક પ્રશ્ન માટે વપરાશકર્તાનો જવાબ સંગ્રહવા માટે એરે
+        // { selected: number | null, isCorrect: boolean | null }
+        let userAnswers = new Array(quizData.length).fill(null).map(() => ({ selected: null, isCorrect: null }));
+
+        // --- મુખ્ય કાર્યો ---
+
+        /** ક્વિઝ લોડ કરવાનું કાર્ય */
+        function loadQuiz() {
+            // પહેલાનું બધું સાફ કરો
+            optionsContainerEl.innerHTML = '';
+            explanationContainerEl.style.display = 'none';
+            explanationContainerEl.classList.remove('hint-active');
+            
+            // વર્તમાન પ્રશ્નનો ડેટા મેળવો
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // પ્રશ્ન અને માહિતી સેટ કરો
+            questionInfoEl.innerText = `પ્રશ્ન ${currentQuestionIndex + 1} / ${quizData.length}`;
+            questionTextEl.innerText = currentQuestion.question;
+
+            // વિકલ્પો બનાવો
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.classList.add('option-btn');
+                button.dataset.index = index;
+                
+                // Add animation delay for staggered loading
+                button.style.animationDelay = `${index * 0.1}s`;
+
+                // જવાબ પસંદ કરવા માટે ઇવેન્ટ લિસનર ઉમેરો
+                button.addEventListener('click', (e) => {
+                    const selectedOptionIndex = parseInt(e.target.dataset.index);
+                    selectAnswer(selectedOptionIndex);
+                });
+                
+                optionsContainerEl.appendChild(button);
+            });
+
+            // નેવિગેશન બટનો મેનેજ કરો
+            manageButtons();
+
+            // જો જવાબ પહેલાથી જ અપાયેલો હોય (પાછળ/આગળ નેવિગેટ કરતી વખતે), તો તેને બતાવો
+            restoreAnswerState();
+        }
+
+        /** જવાબની સ્થિતિ પુનઃસ્થાપિત કરો */
+        function restoreAnswerState() {
+            const answerState = userAnswers[currentQuestionIndex];
+            
+            if (answerState.selected !== null) {
+                // જો જવાબ અપાયેલો હોય
+                const selectedOptionIndex = answerState.selected;
+                const correctOptionIndex = quizData[currentQuestionIndex].answer;
+
+                // બધા બટનો નિષ્ક્રિય કરો
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.disabled = true;
+                    const btnIndex = parseInt(btn.dataset.index);
+
+                    if (btnIndex === correctOptionIndex) {
+                        btn.classList.add('correct'); // સાચો જવાબ હંમેશા બતાવો
+                    }
+                    if (btnIndex === selectedOptionIndex && !answerState.isCorrect) {
+                        btn.classList.add('incorrect'); // જો ખોટો પસંદ કર્યો હોય તો બતાવો
+                    }
+                    if (btnIndex === selectedOptionIndex) {
+                        // જો તે સાચો હોય કે ખોટો, 'selected' તરીકે ચિહ્નિત કરો
+                        // આ ખાસ કરીને ત્યારે ઉપયોગી છે જ્યારે સાચો જવાબ પસંદ ન થયો હોય
+                        // પણ આપણે બતાવવું છે કે યુઝરે શું પસંદ કર્યું હતું.
+                        // જો કે, 'correct' અને 'incorrect' વધુ વિશિષ્ટ છે.
+                        // ચાલો એક અલગ 'selected' ક્લાસ ઉમેરીએ જે માત્ર પસંદગી બતાવે.
+                        if (!btn.classList.contains('correct')) {
+                           btn.classList.add('selected'); 
+                        }
+                    }
+                });
+
+                // સમજૂતી બતાવો
+                showExplanation(false); // 'false' કારણ કે સ્કોર ફરીથી ગણવાનો નથી
+                hintBtn.disabled = true; // જવાબ આપ્યા પછી સંકેત નિષ્ક્રિય કરો
+            } else {
+                // જો જવાબ ન અપાયો હોય
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.disabled = false;
+                });
+                hintBtn.disabled = false;
+            }
+        }
+
+        /** જવાબ પસંદ કરવાનું કાર્ય */
+        function selectAnswer(selectedOptionIndex) {
+            // જો જવાબ પહેલાથી જ અપાયો હોય તો કંઈ ન કરો
+            if (userAnswers[currentQuestionIndex].selected !== null) return;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            const correctOptionIndex = currentQuestion.answer;
+            const isCorrect = (selectedOptionIndex === correctOptionIndex);
+
+            // જવાબની સ્થિતિ સાચવો
+            userAnswers[currentQuestionIndex] = { selected: selectedOptionIndex, isCorrect: isCorrect };
+
+            // સ્કોર અપડેટ કરો
+            if (isCorrect) {
+                score += 1;
+            } else {
+                score -= 0.25; // ખોટા જવાબ માટે નેગેટિવ માર્કિંગ
+            }
+            // ખાતરી કરો કે સ્કોર 0 થી નીચે ન જાય
+            if (score < 0) score = 0;
+            
+            currentScoreEl.innerText = score.toFixed(2);
+
+            // Add pulse animation to score
+            const scoreTrackerEl = document.getElementById('score-tracker');
+            scoreTrackerEl.classList.add('pulse-animation');
+            setTimeout(() => {
+                scoreTrackerEl.classList.remove('pulse-animation');
+            }, 500); // Duration of the animation
+
+            // સમજૂતી બતાવો
+            showExplanation(true); // 'true' કારણ કે આ નવો જવાબ છે
+            
+            // સંકેત બટન નિષ્ક્રિય કરો
+            hintBtn.disabled = true;
+
+            // બધા વિકલ્પો નિષ્ક્રિય કરો
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = true;
+                const btnIndex = parseInt(btn.dataset.index);
+                
+                // પસંદ કરેલા અને સાચા/ખોટા જવાબોને સ્ટાઇલ કરો
+                if (btnIndex === correctOptionIndex) {
+                    btn.classList.add('correct');
+                }
+                if (btnIndex === selectedOptionIndex && !isCorrect) {
+                    btn.classList.add('incorrect');
+                }
+            });
+        }
+
+        /** સમજૂતી બતાવો */
+        function showExplanation(isNewAnswer) {
+            const explanation = quizData[currentQuestionIndex].explanation;
+            explanationContainerEl.innerHTML = `<strong>સમજૂતી (Explanation):</strong><br>${explanation}`;
+            explanationContainerEl.classList.remove('hint-active');
+            explanationContainerEl.style.display = 'block';
+        }
+
+        /** સંકેત બતાવો */
+        function showHint() {
+            const hint = quizData[currentQuestionIndex].hint;
+            explanationContainerEl.innerHTML = `<strong>સંકેત (Hint):</strong><br>${hint}`;
+            explanationContainerEl.classList.add('hint-active');
+            explanationContainerEl.style.display = 'block';
+            hintBtn.disabled = true; // એકવાર સંકેતનો ઉપયોગ કર્યા પછી નિષ્ક્રિય કરો
+        }
+
+        /** બટનોનું સંચાલન કરો */
+        function manageButtons() {
+            // પાછળ બટન
+            prevBtn.disabled = (currentQuestionIndex === 0);
+
+            // આગળ/સબમિટ બટન
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        /** પરિણામો બતાવો */
+        function showResults() {
+            quizBody.style.display = 'none';
+            resultsContainer.style.display = 'block';
+
+            let correctCount = 0;
+            let incorrectCount = 0;
+            let skippedCount = 0;
+
+            userAnswers.forEach(answer => {
+                if (answer.isCorrect === true) {
+                    correctCount++;
+                } else if (answer.isCorrect === false) {
+                    incorrectCount++;
+                } else {
+                    skippedCount++;
+                }
+            });
+
+            const finalScoreValue = score.toFixed(2);
+            finalScoreEl.innerText = finalScoreValue;
+            finalScoreEl.classList.add('pulse-animation');
+            
+            // સ્કોરના આધારે રંગ સેટ કરો
+            if(score >= (quizData.length * 0.7)) {
+                finalScoreEl.style.color = 'var(--success-color)';
+            } else if (score >= (quizData.length * 0.4)) {
+                finalScoreEl.style.color = 'var(--warning-color)';
+            } else {
+                finalScoreEl.style.color = 'var(--danger-color)';
+            }
+
+            setTimeout(() => {
+                finalScoreEl.classList.remove('pulse-animation');
+            }, 500);
+
+            scoreDetailsEl.innerHTML = `
+                કુલ પ્રશ્નો: ${quizData.length}<br>
+                સાચા જવાબો: ${correctCount}<br>
+                ખોટા જવાબો: ${incorrectCount}<br>
+                છોડી દીધેલા: ${skippedCount}
+            `;
+        }
+
+        // --- ઇવેન્ટ લિસનર્સ ---
+        
+        // આગળ બટન
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                loadQuiz();
+            }
+        });
+
+        // પાછળ બટન
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuiz();
+            }
+        });
+
+        // સંકેત બટન
+        hintBtn.addEventListener('click', showHint);
+
+        // સબમિટ બટન
+        submitBtn.addEventListener('click', showResults);
+
+        // ફરીથી શરૂ કરો બટન
+        restartBtn.addEventListener('click', () => {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = new Array(quizData.length).fill(null).map(() => ({ selected: null, isCorrect: null }));
+            currentScoreEl.innerText = score.toFixed(2);
+            finalScoreEl.style.color = 'var(--success-color)'; // Reset color
+            
+            resultsContainer.style.display = 'none';
+            quizBody.style.display = 'block';
+            loadQuiz();
+        });
+
+        // ક્વિઝ શરૂ કરો
+        document.addEventListener('DOMContentLoaded', loadQuiz);
+
+    </script>
+</body>
+</html>
+
